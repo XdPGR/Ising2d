@@ -7,5 +7,6 @@ private:
     static std::ofstream outFile;
 public:
     static void init(const std::string& filename);
-    static void update_output_data(int step, double energy);
+    static void update_output_data(int step, double energy, double magnetization);
     static void close(); };
+

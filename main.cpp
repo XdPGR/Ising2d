@@ -8,7 +8,7 @@
 #include "spin.h"
 #include "data_work.h"      
 #include <filesystem>
-
+#include "data_step.h"
 namespace fs = std::filesystem;
 
 inline int get_random_spin()
@@ -67,6 +67,7 @@ void algoritm_Metropolis(spin** lattice)
 				}
 			}	
 			double total_E = get_total_energy(lattice);
+			double total_M = get_magnetization(lattice);
 			Data_work::update_output_data(mcs, total_E);
 		} 		
 		Data_work::close();
