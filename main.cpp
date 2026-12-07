@@ -7,8 +7,9 @@
 #include "config.h"
 #include "spin.h"
 #include "data_work.h"      
-#include <filesystem>
 #include "data_step.h"
+#include <filesystem>
+
 namespace fs = std::filesystem;
 
 inline int get_random_spin()
@@ -41,11 +42,11 @@ double get_total_energy(spin** lattice) {
 	return total_energy / 2.0; 
 }
 
-void algoritm_Metropolis(spin** lattice)
+void algoritm_Metropolis(spin** lattice, double T_current, const std::string& folder)
 {
 	for (int step = 0; step < static_configuration; ++step)
 	{
-		std::string filename = "data/energy_step_" + std::to_string(step) +".txt";
+		std::string filename = folder + "/energy_step_" + std::to_string(step) +".txt";
 		Data_work::init(filename);
 	     
 		for(int mcs = 0; mcs < maxMCS; mcs++){
@@ -62,13 +63,16 @@ void algoritm_Metropolis(spin** lattice)
 				double dE = E2 - E1;
 				double r = (double)rand() / RAND_MAX;
 				
-				if (dE > 0 && r >= exp(-dE / T)) {
+				if (dE > 0 && r >= exp(-dE / T_current)) {
 					lattice[i][j] = selected_spin;
 				}
 			}	
-			double total_E = get_total_energy(lattice);
-			double total_M = get_magnetization(lattice);
-			Data_work::update_output_data(mcs, total_E);
+            
+			if (mcs > 1000) {
+				double total_E = get_total_energy(lattice);
+				double total_M = get_magnetization(lattice);
+				Data_work::update_output_data(mcs, total_E, total_M);
+			}
 		} 		
 		Data_work::close();
 	}
@@ -84,22 +88,25 @@ int main()
         lattice[i] = new spin[L];
     }
 
-    for (int i = 0; i < L; ++i) {
-        for (int j = 0; j < L; ++j) {
-            lattice[i][j].z = +1;
-        }
-    }
-
-    std::cout << "Test energy: " << get_energy_neighbors(lattice, 0, 0) << '\n';
-
-    for (int i = 0; i < L; ++i) {
-        for (int j = 0; j < L; ++j) {
-            lattice[i][j].z = get_random_spin();
-        }
-    }
-
     std::cout << "Starting simulation..." << std::endl;
-    algoritm_Metropolis(lattice);
+
+    for (int t_int = 15; t_int <= 35; ++t_int) {
+        
+        double T_current = t_int / 10.0;
+        std::cout << "Temperature: " << T_current << std::endl;
+        
+        std::string folder_name = "data/T_" + std::to_string(T_current).substr(0, 3);
+        fs::create_directories(folder_name);
+
+        for (int i = 0; i < L; ++i) {
+            for (int j = 0; j < L; ++j) {
+                lattice[i][j].z = get_random_spin();
+            }
+        }
+
+        algoritm_Metropolis(lattice, T_current, folder_name);
+    }
+
     std::cout << "Done!" << std::endl;
 
     for (int i = 0; i < L; ++i) {

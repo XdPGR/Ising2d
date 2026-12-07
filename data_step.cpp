@@ -1,7 +1,7 @@
 #include <iostream>
 #include <math.h>
-
-#include <config.h>
+#include "spin.h"
+#include "config.h"
 
 	double get_magnetization(spin** lattice) {
 		double sum = 0.0;

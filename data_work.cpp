@@ -10,7 +10,7 @@ void Data_work::init(const std::string& filename) {
 
 void Data_work::update_output_data(int step, double energy, double magnetization) {
     if (outFile.is_open()) {
-        outFile << step << "\t" << energy << "\t" << magnetization << \n";
+        outFile << step << "\t" << energy << "\t" << magnetization << "\n";
     }
 }
 
